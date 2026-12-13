@@ -85,7 +85,7 @@ describe("v0.1.1 — Existing Project Context Recovery (CivicCore HRIS Replica)"
     // 3. CLI --version & --help
     const verRes = await executeCli(["--version"], repo, dbPath);
     expect(verRes.exitCode).toBe(0);
-    expect(verRes.stdout).toBe("devrelay v0.2.1");
+    expect(verRes.stdout).toBe("devrelay v0.3.0");
 
     const helpRes = await executeCli(["--help"], repo, dbPath);
     expect(helpRes.exitCode).toBe(0);

@@ -1,36 +1,48 @@
 {
-  "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-13T02:53:00+08:00",
+  "lastUpdated": "2026-12-13T23:47:00+08:00",
+  "release": "0.3.0",
   "runs": [
     {
-      "id": "v021-civiccore-live",
-      "phase": 5,
-      "command": "devrelay status && devrelay next && devrelay context --budget 1000 (in CivicCore HRIS)",
+      "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 2500,
-      "timestamp": "2026-12-13T02:49:10+08:00",
-      "summary": "Returned Phase O (completed), 79 passing tests / 4,572 assertions (full suite) · build passed · typecheck passed, exact next action, ~469 est. tokens; original docs/qa/DEVELOPMENT_CHECKPOINT.md SHA-256 unchanged."
+      "summary": "Core, CLI, MCP, and Vite frontend built cleanly for v0.3.0"
     },
     {
-      "id": "v021-vitest",
-      "phase": 5,
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "summary": "All 4 TypeScript workspaces typechecked with 0 errors"
+    },
+    {
       "command": "npm test",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 4740,
-      "timestamp": "2026-12-13T02:50:14+08:00",
-      "summary": "8/8 test files, 10/10 tests passed."
+      "summary": "9/9 Vitest suites, 15/15 tests passed (including v030-upgrades.test.ts)"
     },
     {
-      "id": "v021-cargo-msi",
-      "phase": 5,
-      "command": "cargo test --manifest-path src-tauri/Cargo.toml && npx tauri build --bundles msi --no-sign",
+      "command": "npm run test:e2e",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 126000,
-      "timestamp": "2026-12-13T02:52:09+08:00",
-      "summary": "cargo test 1/1 passed; built DevRelay_0.2.1_x64_en-US.msi (5.16 MiB)."
+      "summary": "2/2 Playwright desktop E2E checks passed (1280x720 and 1920x1080)"
+    },
+    {
+      "command": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "status": "passed",
+      "exitCode": 0,
+      "summary": "1/1 native Rust SQLite/Git/indexer test passed"
+    },
+    {
+      "command": "npx tauri build --bundles msi --no-sign",
+      "status": "passed",
+      "exitCode": 0,
+      "summary": "Built DevRelay_0.3.0_x64_en-US.msi (5.19 MiB)"
+    },
+    {
+      "command": "devrelay mcp-ping",
+      "status": "passed",
+      "exitCode": 0,
+      "summary": "MCP HEALTHY: devrelay-mcp v0.3.0 (10 tools, 82ms)"
     }
   ]
 }

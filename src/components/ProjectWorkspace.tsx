@@ -9,6 +9,8 @@ import {
   FolderGit2,
   GitBranch,
   HardDrive,
+  Play,
+  Plus,
   RefreshCw,
   Shield,
   Sparkles,
@@ -21,9 +23,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   checkExternalCheckpoints,
+  createGitWorktree,
   type ExternalCheckpointStatusDto,
+  type GitWorktreeDto,
+  listGitWorktrees,
   listIndexedFiles,
+  runApprovedVerification,
   syncExternalCheckpoint,
+  type VerificationRunDto,
 } from "@/lib/backend";
 import { cn, formatBytes, formatRelativeTime } from "@/lib/utils";
 
@@ -56,6 +63,52 @@ export function ProjectWorkspace({
   const [extStatus, setExtStatus] = useState<ExternalCheckpointStatusDto | null>(null);
   const [syncingExt, setSyncingExt] = useState(false);
   const [syncBannerMsg, setSyncBannerMsg] = useState<string | null>(null);
+  const [worktrees, setWorktrees] = useState<GitWorktreeDto[]>([]);
+  const [newWtAgent, setNewWtAgent] = useState("gemini");
+  const [wtMessage, setWtMessage] = useState<string | null>(null);
+  const [runningCmd, setRunningCmd] = useState<string | null>(null);
+  const [lastVerifyRun, setLastVerifyRun] = useState<VerificationRunDto | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!project.git.isGitRepo) {
+      setWorktrees([]);
+      return;
+    }
+    let cancelled = false;
+    listGitWorktrees(project.id)
+      .then((list) => {
+        if (!cancelled) setWorktrees(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id, project.git.isGitRepo]);
+
+  async function handleCreateWorktree() {
+    setWtMessage(null);
+    try {
+      const res = await createGitWorktree(project.id, newWtAgent);
+      setWtMessage(`Created worktree for ${res.agent} on branch ${res.branch}`);
+      setWorktrees(await listGitWorktrees(project.id));
+    } catch (err) {
+      setWtMessage(String(err));
+    }
+  }
+
+  async function handleRunVerification(cmd: string) {
+    setRunningCmd(cmd);
+    setVerifyError(null);
+    try {
+      const run = await runApprovedVerification(project.id, cmd);
+      setLastVerifyRun(run);
+    } catch (err) {
+      setVerifyError(String(err));
+    } finally {
+      setRunningCmd(null);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -471,6 +524,53 @@ export function ProjectWorkspace({
                     </div>
                   ))}
                 </div>
+
+                {/* Managed Git Worktrees for Parallel Agents */}
+                <div className="rounded-md border border-subtle bg-surface p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        Managed Git Worktrees ({worktrees.length})
+                      </h3>
+                      <p className="text-[11px] text-muted">
+                        Isolate parallel AI agents on separate branches without file lock conflicts.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={newWtAgent}
+                        onChange={(e) => setNewWtAgent(e.target.value)}
+                        className="h-7 rounded border border-subtle bg-background px-2 text-xs"
+                      >
+                        <option value="codex">codex</option>
+                        <option value="gemini">gemini</option>
+                        <option value="claude">claude</option>
+                      </select>
+                      <Button variant="secondary" size="sm" onClick={handleCreateWorktree}>
+                        <Plus className="h-3.5 w-3.5" />
+                        Create Worktree
+                      </Button>
+                    </div>
+                  </div>
+                  {wtMessage && <div className="text-[11px] text-emerald-500">{wtMessage}</div>}
+                  {worktrees.length > 0 && (
+                    <div className="space-y-1">
+                      {worktrees.map((wt) => (
+                        <div
+                          key={wt.path}
+                          className="flex items-center justify-between gap-2 rounded border border-subtle/60 bg-background px-2.5 py-1.5 text-[11px]"
+                        >
+                          <div className="min-w-0 truncate font-mono">{wt.path}</div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <Badge tone={wt.isMain ? "blue" : "green"}>
+                              {wt.branch ?? "detached"}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -523,11 +623,41 @@ export function ProjectWorkspace({
                           {cmd.name} · from {cmd.source}
                         </div>
                       </div>
-                      <Badge tone={cmd.kind === "test" ? "green" : "neutral"}>{cmd.kind}</Badge>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Badge tone={cmd.kind === "test" ? "green" : "neutral"}>{cmd.kind}</Badge>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={runningCmd !== null}
+                          onClick={() => handleRunVerification(cmd.command)}
+                          title="Run approved command and record evidence"
+                        >
+                          <Play className="h-3 w-3" />
+                          {runningCmd === cmd.command ? "Running..." : "Run"}
+                        </Button>
+                      </div>
                     </div>
                   ))
                 )}
               </div>
+              {verifyError && (
+                <div className="mt-2 rounded border border-red-500/40 bg-red-500/10 p-2 text-[11px] text-red-400">
+                  {verifyError}
+                </div>
+              )}
+              {lastVerifyRun && (
+                <div className="mt-3 rounded border border-subtle bg-background p-2.5 text-[11px] space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-medium">{lastVerifyRun.command}</span>
+                    <Badge tone={lastVerifyRun.status === "passed" ? "green" : "red"}>
+                      {lastVerifyRun.status} (exit {lastVerifyRun.exitCode} · {lastVerifyRun.durationMs}ms)
+                    </Badge>
+                  </div>
+                  <pre className="max-h-36 overflow-auto font-mono text-[10px] text-muted whitespace-pre-wrap">
+                    {lastVerifyRun.outputExcerpt}
+                  </pre>
+                </div>
+              )}
             </div>
           </div>
         )}

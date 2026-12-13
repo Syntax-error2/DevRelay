@@ -294,3 +294,129 @@ export async function subscribeFileChanges(
   });
   return unlisten;
 }
+
+export interface McpActivityDto {
+  id?: string;
+  timestamp: string;
+  tool: string;
+  projectPath: string;
+  durationMs: number;
+  estimatedTokens?: number | null;
+  status: "ok" | "error";
+  detail: string;
+}
+
+export interface TokenSavingsDto {
+  totalGenerations: number;
+  cumulativeRawEstimatedTokens: number;
+  cumulativeOptimizedEstimatedTokens: number;
+  cumulativeSavedEstimatedTokens: number;
+  averageReductionPercent: number;
+}
+
+export interface CheckpointSnapshotDto {
+  version: number;
+  updatedAt?: string;
+  trigger?: string;
+  currentGoal?: string;
+  exactNextAction?: string;
+  completedTasks?: string[];
+  unfinishedTasks?: string[];
+  architectureDecisions?: string[];
+}
+
+export interface VerificationRunDto {
+  command: string;
+  status: "passed" | "failed";
+  exitCode: number;
+  durationMs: number;
+  timestamp: string;
+  summary: string;
+  outputExcerpt: string;
+  source: string;
+}
+
+export interface GitWorktreeDto {
+  path: string;
+  head: string;
+  branch: string | null;
+  isMain: boolean;
+}
+
+export async function getMcpActivity(projectId: string): Promise<McpActivityDto[]> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<McpActivityDto[]>("get_mcp_activity", { projectId });
+  }
+  return [];
+}
+
+export async function getTokenSavings(projectId: string): Promise<TokenSavingsDto | null> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<TokenSavingsDto | null>("get_token_savings", { projectId });
+  }
+  return null;
+}
+
+export async function getCheckpointHistory(projectId: string): Promise<CheckpointSnapshotDto[]> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<CheckpointSnapshotDto[]>("get_checkpoint_history_cmd", { projectId });
+  }
+  return [];
+}
+
+export async function restoreCheckpointVersion(
+  projectId: string,
+  version: number
+): Promise<CheckpointSnapshotDto> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<CheckpointSnapshotDto>("restore_checkpoint_version_cmd", {
+      projectId,
+      version,
+    });
+  }
+  throw new Error("Checkpoint restore requires the Tauri desktop runtime.");
+}
+
+export async function runApprovedVerification(
+  projectId: string,
+  command: string
+): Promise<VerificationRunDto> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<VerificationRunDto>("run_approved_verification_cmd", {
+      projectId,
+      command,
+    });
+  }
+  return {
+    command,
+    status: "passed",
+    exitCode: 0,
+    durationMs: 12,
+    timestamp: new Date().toISOString(),
+    summary: `${command} (preview simulation — launch desktop app to execute)`,
+    outputExcerpt: "Preview mode: launch the native DevRelay desktop app to run commands locally.",
+    source: "preview",
+  };
+}
+
+export async function listGitWorktrees(projectId: string): Promise<GitWorktreeDto[]> {
+  if (isTauriRuntime()) {
+    return tauriInvoke<GitWorktreeDto[]>("list_git_worktrees_cmd", { projectId });
+  }
+  return [];
+}
+
+export async function createGitWorktree(
+  projectId: string,
+  agent: string,
+  branch?: string
+): Promise<{ path: string; branch: string; agent: string; created: boolean }> {
+  if (isTauriRuntime()) {
+    return tauriInvoke("create_git_worktree_cmd", {
+      projectId,
+      agent,
+      branch: branch ?? null,
+    });
+  }
+  throw new Error("Creating Git worktrees requires the Tauri desktop runtime.");
+}

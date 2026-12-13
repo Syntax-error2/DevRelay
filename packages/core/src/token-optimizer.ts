@@ -6,6 +6,7 @@ import {
   MANDATORY_SAFETY_CONSTRAINTS,
   type PersistentContext,
 } from "./context-engine.js";
+import { buildRepoSymbolMap } from "./repo-map.js";
 import { redactSecrets } from "./safety-engine.js";
 import type { ContextMode } from "./schemas.js";
 
@@ -315,6 +316,21 @@ export function buildOptimizedContext(options: OptimizeContextOptions): Optimize
       name: "relevant_files",
       text: ["## Relevant Files", ...selectedFiles.map((f) => `- ${f}`)].join("\n"),
     });
+
+  }
+
+  if (options.mode !== "ultra") {
+    const symbolMap = buildRepoSymbolMap(
+      options.rootDir,
+      selectedFiles.length > 0 ? selectedFiles : undefined,
+      options.mode === "deep" ? 20 : 8
+    );
+    if (symbolMap.compactMarkdown) {
+      prioritizedSections.push({
+        name: "symbol_repo_map",
+        text: `## Symbol Repo Map\n${symbolMap.compactMarkdown}`,
+      });
+    }
   }
 
   if (ctx.verificationResults.length > 0) {

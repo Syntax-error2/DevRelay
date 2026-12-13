@@ -389,6 +389,367 @@ fn save_settings(
     Ok(settings)
 }
 
+#[tauri::command]
+fn get_mcp_activity(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Vec<serde_json::Value>, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let log_path = Path::new(&project.root_path)
+        .join(".devrelay")
+        .join("history")
+        .join("mcp-activity.jsonl");
+    if !log_path.is_file() {
+        return Ok(Vec::new());
+    }
+    let raw = std::fs::read_to_string(log_path).map_err(|e| e.to_string())?;
+    let mut entries: Vec<serde_json::Value> = raw
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .collect();
+    entries.reverse();
+    entries.truncate(40);
+    Ok(entries)
+}
+
+#[tauri::command]
+fn get_token_savings(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Option<serde_json::Value>, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let path = Path::new(&project.root_path)
+        .join(".devrelay")
+        .join("history")
+        .join("token-savings.json");
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let raw = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let parsed: serde_json::Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    Ok(Some(parsed))
+}
+
+#[tauri::command]
+fn get_checkpoint_history_cmd(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Vec<serde_json::Value>, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let hist_dir = Path::new(&project.root_path).join(".devrelay").join("history");
+    if !hist_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut items: Vec<(i64, serde_json::Value)> = Vec::new();
+    for entry in std::fs::read_dir(&hist_dir).map_err(|e| e.to_string())?.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with("checkpoint-v") && name.ends_with(".json") {
+            if let Ok(raw) = std::fs::read_to_string(entry.path()) {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    let v = val.get("version").and_then(|x| x.as_i64()).unwrap_or(0);
+                    items.push((v, val));
+                }
+            }
+        }
+    }
+    items.sort_by(|a, b| b.0.cmp(&a.0));
+    Ok(items.into_iter().map(|(_, v)| v).collect())
+}
+
+#[tauri::command]
+fn restore_checkpoint_version_cmd(
+    state: State<'_, AppState>,
+    project_id: String,
+    version: i64,
+) -> Result<serde_json::Value, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let root = Path::new(&project.root_path);
+    let src_json = root
+        .join(".devrelay")
+        .join("history")
+        .join(format!("checkpoint-v{version}.json"));
+    if !src_json.is_file() {
+        return Err(format!("Checkpoint v{version} not found."));
+    }
+    let raw = std::fs::read_to_string(&src_json).map_err(|e| e.to_string())?;
+    let parsed: serde_json::Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    let state_path = root.join(".devrelay").join("state.json");
+    let tmp_state = root.join(".devrelay").join("state.json.tmp");
+    std::fs::write(&tmp_state, &raw).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp_state, &state_path).map_err(|e| e.to_string())?;
+
+    let src_md = root
+        .join(".devrelay")
+        .join("history")
+        .join(format!("checkpoint-v{version}.md"));
+    if src_md.is_file() {
+        if let Ok(md_raw) = std::fs::read_to_string(&src_md) {
+            let md_dest = root.join(".devrelay").join("checkpoint.md");
+            let tmp_md = root.join(".devrelay").join("checkpoint.md.tmp");
+            let _ = std::fs::write(&tmp_md, md_raw);
+            let _ = std::fs::rename(&tmp_md, &md_dest);
+        }
+    }
+    Ok(parsed)
+}
+
+#[tauri::command]
+fn run_approved_verification_cmd(
+    state: State<'_, AppState>,
+    project_id: String,
+    command: String,
+) -> Result<serde_json::Value, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let trimmed = command.trim();
+    if trimmed.is_empty() {
+        return Err("Verification command cannot be empty.".to_string());
+    }
+    let lower = trimmed.to_lowercase();
+    let blocked_tokens = [
+        "rm -rf",
+        "del /",
+        "rmdir /s",
+        "drop table",
+        "drop database",
+        "truncate ",
+        "git push",
+        "git reset --hard",
+        "git clean -fd",
+        "shutdown",
+        "format ",
+        ";",
+        "&&",
+        "||",
+        "|",
+        "`",
+        "$(",
+    ];
+    for tok in blocked_tokens {
+        if lower.contains(tok) {
+            return Err(format!("Blocked unsafe shell token '{tok}' in verification command."));
+        }
+    }
+    let allowed_prefixes = [
+        "npm test",
+        "npm run ",
+        "npx vitest",
+        "npx jest",
+        "npx tsc",
+        "npx playwright",
+        "cargo test",
+        "cargo check",
+        "pytest",
+        "php artisan test",
+        "vendor/bin/phpunit",
+        "vendor/bin/pest",
+        "go test",
+        "./gradlew test",
+        "gradlew test",
+    ];
+    if !allowed_prefixes.iter().any(|p| lower.starts_with(p)) {
+        return Err(format!(
+            "Command '{trimmed}' is not in the approved verification allowlist."
+        ));
+    }
+
+    let started = std::time::Instant::now();
+    #[cfg(target_os = "windows")]
+    let output = std::process::Command::new("cmd")
+        .args(["/C", trimmed])
+        .current_dir(&project.root_path)
+        .output()
+        .map_err(|e| format!("Failed to run command: {e}"))?;
+    #[cfg(not(target_os = "windows"))]
+    let output = std::process::Command::new("sh")
+        .args(["-c", trimmed])
+        .current_dir(&project.root_path)
+        .output()
+        .map_err(|e| format!("Failed to run command: {e}"))?;
+
+    let duration_ms = started.elapsed().as_millis() as u64;
+    let exit_code = output.status.code().unwrap_or(1);
+    let mut combined = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr_str = String::from_utf8_lossy(&output.stderr);
+    if !stderr_str.trim().is_empty() {
+        combined.push('\n');
+        combined.push_str(&stderr_str);
+    }
+    let excerpt: String = combined
+        .lines()
+        .rev()
+        .take(20)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect::<Vec<_>>()
+        .join("\n");
+    let status = if exit_code == 0 { "passed" } else { "failed" };
+    let now = chrono::Utc::now().to_rfc3339();
+    let record = serde_json::json!({
+        "command": trimmed,
+        "status": status,
+        "exitCode": exit_code,
+        "durationMs": duration_ms,
+        "timestamp": now,
+        "summary": format!("{trimmed} ({status}, exit {exit_code}, {duration_ms}ms)"),
+        "outputExcerpt": excerpt,
+        "source": "executed"
+    });
+
+    // Persist into .devrelay/verification.json
+    let ver_path = Path::new(&project.root_path)
+        .join(".devrelay")
+        .join("verification.json");
+    let mut ver_doc = if ver_path.is_file() {
+        std::fs::read_to_string(&ver_path)
+            .ok()
+            .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+            .unwrap_or_else(|| serde_json::json!({ "runs": [] }))
+    } else {
+        serde_json::json!({ "runs": [] })
+    };
+    if let Some(arr) = ver_doc.get_mut("runs").and_then(|v| v.as_array_mut()) {
+        arr.insert(0, record.clone());
+        arr.truncate(30);
+    } else {
+        ver_doc["runs"] = serde_json::json!([record.clone()]);
+    }
+    ver_doc["lastUpdated"] = serde_json::json!(now);
+    let _ = std::fs::write(
+        &ver_path,
+        serde_json::to_string_pretty(&ver_doc).unwrap_or_default(),
+    );
+
+    Ok(record)
+}
+
+#[tauri::command]
+fn list_git_worktrees_cmd(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Vec<serde_json::Value>, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let output = std::process::Command::new("git")
+        .args(["worktree", "list", "--porcelain"])
+        .current_dir(&project.root_path)
+        .output();
+    let Ok(out) = output else {
+        return Ok(Vec::new());
+    };
+    if !out.status.success() {
+        return Ok(Vec::new());
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut results = Vec::new();
+    let mut cur_path = String::new();
+    let mut cur_head = String::new();
+    let mut cur_branch: Option<String> = None;
+    let mut idx = 0usize;
+    for line in text.lines().chain(std::iter::once("")) {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            if !cur_path.is_empty() {
+                results.push(serde_json::json!({
+                    "path": cur_path.replace('\\', "/"),
+                    "head": cur_head,
+                    "branch": cur_branch,
+                    "isMain": idx == 0
+                }));
+                idx += 1;
+                cur_path.clear();
+                cur_head.clear();
+                cur_branch = None;
+            }
+            continue;
+        }
+        if let Some(p) = trimmed.strip_prefix("worktree ") {
+            cur_path = p.trim().to_string();
+        } else if let Some(h) = trimmed.strip_prefix("HEAD ") {
+            cur_head = h.trim().to_string();
+        } else if let Some(b) = trimmed.strip_prefix("branch ") {
+            cur_branch = Some(b.trim().trim_start_matches("refs/heads/").to_string());
+        }
+    }
+    Ok(results)
+}
+
+#[tauri::command]
+fn create_git_worktree_cmd(
+    state: State<'_, AppState>,
+    project_id: String,
+    agent: String,
+    branch: Option<String>,
+) -> Result<serde_json::Value, String> {
+    let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+    let project = db
+        .get_project(&project_id)?
+        .ok_or_else(|| format!("Project not found: {project_id}"))?;
+    let safe_agent: String = agent
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '-' })
+        .collect();
+    let safe_agent = if safe_agent.is_empty() {
+        "agent".to_string()
+    } else {
+        safe_agent
+    };
+    let branch_name = branch
+        .filter(|b| !b.trim().is_empty())
+        .unwrap_or_else(|| format!("devrelay/{safe_agent}"));
+
+    let root = Path::new(&project.root_path);
+    let parent = root.parent().unwrap_or(root);
+    let base_dir = parent.join(".devrelay-worktrees");
+    std::fs::create_dir_all(&base_dir).map_err(|e| e.to_string())?;
+    let wt_path = base_dir.join(format!("{}-{safe_agent}", project.name));
+    let wt_str = wt_path.to_string_lossy().to_string();
+
+    let out = std::process::Command::new("git")
+        .args(["worktree", "add", "-b", &branch_name, &wt_str])
+        .current_dir(root)
+        .output()
+        .map_err(|e| format!("Failed to invoke git worktree: {e}"))?;
+
+    if !out.status.success() {
+        // Retry without -b if branch already exists
+        let retry = std::process::Command::new("git")
+            .args(["worktree", "add", &wt_str, &branch_name])
+            .current_dir(root)
+            .output()
+            .map_err(|e| format!("Failed to invoke git worktree: {e}"))?;
+        if !retry.status.success() {
+            return Err(String::from_utf8_lossy(&retry.stderr).trim().to_string());
+        }
+    }
+
+    Ok(serde_json::json!({
+        "path": wt_str.replace('\\', "/"),
+        "branch": branch_name,
+        "agent": safe_agent,
+        "created": true
+    }))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let db_path = default_db_path();
@@ -453,7 +814,14 @@ pub fn run() {
             sync_external_checkpoint,
             get_canonical_state,
             get_settings,
-            save_settings
+            save_settings,
+            get_mcp_activity,
+            get_token_savings,
+            get_checkpoint_history_cmd,
+            restore_checkpoint_version_cmd,
+            run_approved_verification_cmd,
+            list_git_worktrees_cmd,
+            create_git_worktree_cmd
         ])
         .run(tauri::generate_context!())
         .expect("error while running DevRelay desktop application");

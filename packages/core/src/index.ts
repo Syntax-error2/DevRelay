@@ -16,3 +16,8 @@ export * from "./checkpoint-sync.js";
 export * from "./path-safety.js";
 export * from "./canonical-state.js";
 export * from "./agent-detector.js";
+export * from "./mcp-telemetry.js";
+export * from "./repo-map.js";
+export * from "./worktree-manager.js";
+export * from "./smart-verify.js";
+export * from "./token-savings.js";

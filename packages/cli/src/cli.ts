@@ -4,26 +4,35 @@ import os from "node:os";
 import path from "node:path";
 import {
   buildOptimizedContext,
+  buildRepoSymbolMap,
   checkExternalCheckpointStatus,
   type ContextMode,
   createAgentHandoff,
+  createAgentWorktree,
   detectInstalledAgents,
   DevRelayStore,
+  diffCheckpoints,
   discoverExternalCheckpoints,
   ensureSyncedCanonicalState,
   generateNextGoal,
   initializeProjectMemory,
   listCheckpointHistory,
+  listGitWorktrees,
+  loadCheckpointVersion,
   loadPersistentContext,
+  loadTokenSavingsSummary,
   MANDATORY_SAFETY_CONSTRAINTS,
+  pingLocalMcpServer,
   readWorkspaceLock,
+  recordTokenSavings,
+  removeAgentWorktree,
   saveCheckpoint,
   type SupportedAgent,
   syncAgentInstructionFile,
   syncExternalCheckpoint,
 } from "@devrelay/core";
 
-export const CLI_VERSION = "0.2.1";
+export const CLI_VERSION = "0.3.0";
 
 const HELP_TEXT = `DevRelay CLI v${CLI_VERSION} — Universal AI Development Continuity Toolkit
 
@@ -45,6 +54,11 @@ Commands:
   verify [--cmd "<cmd>"]                Run approved verification command
   watch [--once]                        Watch repository for incremental changes
   history                               List versioned checkpoints
+  diff <v1> <v2>                        Show side-by-side checkpoint diff between two versions
+  map [--refresh]                       Build or inspect deterministic symbol-aware repo map
+  savings                               Show cumulative estimated token savings ledger
+  worktree <list|add|remove>            Manage isolated Git worktrees for parallel agents
+  mcp-ping                              Run live stdio JSON-RPC health ping against local MCP server
   export [--out <file>]                 Export portable Markdown context package
   doctor                                Check Node.js, SQLite DB, and workspace health
 
@@ -218,6 +232,78 @@ export async function executeCli(
         break;
       }
 
+      case "map": {
+        const project = findCurrentProject() ?? store.registerProject(cwd);
+        const symMap = buildRepoSymbolMap(project.rootPath);
+        out.push(`Symbol Repo Map (${symMap.entries.length} files / ${symMap.totalFilesScanned} scanned):`);
+        out.push(symMap.compactMarkdown || "No exported symbols extracted.");
+        break;
+      }
+
+      case "savings": {
+        const project = findCurrentProject() ?? store.registerProject(cwd);
+        const s = loadTokenSavingsSummary(project.rootPath);
+        out.push(`Token Savings Ledger (${project.name} — estimated tokens):`);
+        out.push(`- Generations: ${s.totalGenerations}`);
+        out.push(`- Cumulative Saved: ~${s.cumulativeSavedEstimatedTokens.toLocaleString("en-US")} est. tokens (${s.averageReductionPercent}% avg reduction)`);
+        break;
+      }
+
+      case "diff": {
+        const project = findCurrentProject() ?? store.registerProject(cwd);
+        const v1 = Number.parseInt(rest[0] ?? "1", 10);
+        const v2 = Number.parseInt(rest[1] ?? "2", 10);
+        const c1 = loadCheckpointVersion(project.rootPath, v1);
+        const c2 = loadCheckpointVersion(project.rootPath, v2);
+        if (!c1 || !c2) {
+          err.push(`Could not load checkpoints v${v1} and v${v2} from .devrelay/history/.`);
+          return { exitCode: 1, stdout: out.join("\n"), stderr: err.join("\n") };
+        }
+        const d = diffCheckpoints(c1, c2);
+        out.push(`Checkpoint Diff v${d.fromVersion} -> v${d.toVersion}`);
+        out.push(`- Goal changed: ${d.goalChanged}`);
+        out.push(`- Next action changed: ${d.nextActionChanged}`);
+        if (d.addedCompletedTasks.length) out.push(`- Completed (+): ${d.addedCompletedTasks.join("; ")}`);
+        if (d.addedDecisions.length) out.push(`- Decisions (+): ${d.addedDecisions.join("; ")}`);
+        if (d.verificationDelta.length) out.push(`- Verification (+): ${d.verificationDelta.join("; ")}`);
+        break;
+      }
+
+      case "worktree": {
+        const project = findCurrentProject() ?? store.registerProject(cwd);
+        const sub = rest[0] ?? "list";
+        if (sub === "list") {
+          const wts = listGitWorktrees(project.rootPath);
+          if (wts.length === 0) out.push("No Git worktrees found (or non-Git repo).");
+          for (const w of wts) {
+            out.push(`${w.isMain ? "[main] " : "       "}${w.branch ?? "detached"} -> ${w.path}`);
+          }
+        } else if (sub === "add") {
+          const agent = rest[1] ?? "gemini";
+          const branch = rest[2] ?? `devrelay/${agent}`;
+          const res = createAgentWorktree({ rootDir: project.rootPath, agentName: agent, branchName: branch });
+          out.push(res.message);
+          if (!res.ok) return { exitCode: 1, stdout: out.join("\n"), stderr: res.message };
+        } else if (sub === "remove" && rest[1]) {
+          const res = removeAgentWorktree(project.rootPath, rest[1], rest.includes("--force"));
+          out.push(res.message);
+          if (!res.ok) return { exitCode: 1, stdout: out.join("\n"), stderr: res.message };
+        }
+        break;
+      }
+
+      case "mcp-ping": {
+        const mcpBin = path.resolve(import.meta.dirname, "../../mcp/dist/bin.js");
+        const health = pingLocalMcpServer(mcpBin, cwd);
+        if (health.ok) {
+          out.push(`MCP HEALTHY: ${health.serverName} v${health.serverVersion} (${health.toolCount} tools, ${health.latencyMs}ms)`);
+        } else {
+          err.push(`MCP UNHEALTHY: ${health.error}`);
+          return { exitCode: 1, stdout: out.join("\n"), stderr: err.join("\n") };
+        }
+        break;
+      }
+
       case "goal": {
         const project = findCurrentProject() ?? store.registerProject(cwd);
         ensureSyncedCanonicalState(project.rootPath, project.id, project.name);
@@ -265,6 +351,13 @@ export async function executeCli(
           context: ctx,
           mode: modeArg,
           customBudget: Number.isFinite(customBudget) ? customBudget : undefined,
+        });
+        recordTokenSavings(project.rootPath, {
+          mode: pkg.mode,
+          rawEstimatedTokens: pkg.rawTokenCount.tokens,
+          optimizedEstimatedTokens: pkg.tokenCount.tokens,
+          reductionPercent: pkg.reductionPercent,
+          source: "cli",
         });
         out.push(pkg.prompt);
         out.push(

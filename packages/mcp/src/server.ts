@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import {
+  appendMcpActivity,
   buildOptimizedContext,
   checkExternalCheckpointStatus,
   type ContextMode,
@@ -13,6 +14,7 @@ import {
   loadPersistentContext,
   MANDATORY_SAFETY_CONSTRAINTS,
   type PersistentContext,
+  recordTokenSavings,
   saveCheckpoint,
   syncExternalCheckpoint,
 } from "@devrelay/core";
@@ -156,7 +158,7 @@ export function handleMcpRequest(req: JsonRpcRequest, rootDir: string): JsonRpcR
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "devrelay-mcp", version: "0.2.1" },
+        serverInfo: { name: "devrelay-mcp", version: "0.3.0" },
       },
     };
   }
@@ -170,6 +172,7 @@ export function handleMcpRequest(req: JsonRpcRequest, rootDir: string): JsonRpcR
   }
 
   if (req.method === "tools/call") {
+    const started = Date.now();
     const name = String(req.params?.name ?? "");
     const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
     const explicitRoot =
@@ -177,6 +180,18 @@ export function handleMcpRequest(req: JsonRpcRequest, rootDir: string): JsonRpcR
         ? path.resolve(args.projectPath.trim())
         : rootDir;
     const payload = callTool(name, args, explicitRoot);
+    const estTok =
+      payload && typeof payload === "object" && "tokenCount" in payload
+        ? ((payload as { tokenCount?: { tokens?: number } }).tokenCount?.tokens ?? null)
+        : null;
+    appendMcpActivity(explicitRoot, {
+      tool: name,
+      projectPath: explicitRoot.replace(/\\/g, "/"),
+      durationMs: Date.now() - started,
+      estimatedTokens: estTok,
+      status: "ok",
+      detail: estTok ? `${estTok} est. tokens` : "completed",
+    });
     return {
       jsonrpc: "2.0",
       id,
@@ -281,6 +296,13 @@ function callTool(name: string, args: Record<string, unknown>, rootDir: string):
         context: ctx,
         mode,
         customBudget: budget,
+      });
+      recordTokenSavings(rootDir, {
+        mode: pkg.mode,
+        rawEstimatedTokens: pkg.rawTokenCount.tokens,
+        optimizedEstimatedTokens: pkg.tokenCount.tokens,
+        reductionPercent: pkg.reductionPercent,
+        source: "mcp",
       });
       return {
         mode: pkg.mode,

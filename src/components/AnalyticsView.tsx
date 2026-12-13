@@ -1,6 +1,14 @@
 import type { ProjectRecord } from "@devrelay/core";
-import { Activity, BarChart3, ShieldCheck } from "lucide-react";
+import { Activity, BarChart3, Radio, RefreshCw, ShieldCheck, TrendingDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  getMcpActivity,
+  getTokenSavings,
+  type McpActivityDto,
+  type TokenSavingsDto,
+} from "@/lib/backend";
 
 export interface LocalAnalyticsSnapshot {
   sessions: number;
@@ -17,17 +25,50 @@ export interface LocalAnalyticsSnapshot {
 
 interface AnalyticsViewProps {
   projects: ProjectRecord[];
+  selectedProject?: ProjectRecord | null;
   metrics: LocalAnalyticsSnapshot;
 }
 
-export function AnalyticsView({ projects, metrics }: AnalyticsViewProps) {
+export function AnalyticsView({ projects, selectedProject, metrics }: AnalyticsViewProps) {
+  const [mcpLog, setMcpLog] = useState<McpActivityDto[]>([]);
+  const [savings, setSavings] = useState<TokenSavingsDto | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refreshTelemetry() {
+    if (!selectedProject) {
+      setMcpLog([]);
+      setSavings(null);
+      return;
+    }
+    setRefreshing(true);
+    try {
+      const [log, ledger] = await Promise.all([
+        getMcpActivity(selectedProject.id),
+        getTokenSavings(selectedProject.id),
+      ]);
+      setMcpLog(log);
+      setSavings(ledger);
+    } catch {
+      // ignore
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  useEffect(() => {
+    void refreshTelemetry();
+  }, [selectedProject?.id]);
+
   const totalIndexedFiles = projects.reduce((acc, p) => acc + p.indexStats.totalFiles, 0);
   const totalCachedHits = projects.reduce((acc, p) => acc + p.indexStats.unchangedFiles, 0);
 
   const cards = [
     { label: "Development Sessions", value: String(metrics.sessions) },
     { label: "Est. Context Size", value: `~${metrics.estimatedContextTokens} tok` },
-    { label: "Est. Context Reduction", value: `${metrics.estimatedReductionPercent}%` },
+    {
+      label: "Est. Context Reduction",
+      value: `${savings && savings.totalGenerations > 0 ? savings.averageReductionPercent : metrics.estimatedReductionPercent}%`,
+    },
     { label: "Saved Checkpoints", value: String(metrics.checkpoints) },
     { label: "Completed Tasks", value: String(metrics.completedTasks) },
     { label: "Failed Tests", value: String(metrics.failedTests) },
@@ -47,10 +88,18 @@ export function AnalyticsView({ projects, metrics }: AnalyticsViewProps) {
             times are never fabricated.
           </p>
         </div>
-        <Badge tone="green">
-          <ShieldCheck className="h-3 w-3" />
-          100% Local Telemetry
-        </Badge>
+        <div className="flex items-center gap-2">
+          {selectedProject && (
+            <Button variant="secondary" size="sm" onClick={refreshTelemetry} disabled={refreshing}>
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh Telemetry
+            </Button>
+          )}
+          <Badge tone="green">
+            <ShieldCheck className="h-3 w-3" />
+            100% Local Telemetry
+          </Badge>
+        </div>
       </header>
 
       <div className="flex-1 overflow-auto p-5 space-y-4">
@@ -61,6 +110,92 @@ export function AnalyticsView({ projects, metrics }: AnalyticsViewProps) {
               <div className="mt-1 text-lg font-semibold tracking-tight">{c.value}</div>
             </div>
           ))}
+        </div>
+
+        {/* Cumulative Token Savings Ledger + Live MCP Activity Stream */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="rounded-md border border-subtle bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <TrendingDown className="h-4 w-4 text-emerald-500" />
+                Cumulative Token-Savings Ledger
+              </div>
+              <Badge tone="neutral">Est. local tokens</Badge>
+            </div>
+            {!selectedProject ? (
+              <p className="mt-3 text-xs text-muted">Select a workspace to inspect its ledger.</p>
+            ) : !savings || savings.totalGenerations === 0 ? (
+              <p className="mt-3 text-xs text-muted">
+                No context optimizations recorded yet for {selectedProject.name}. Run{" "}
+                <code className="font-mono">devrelay context --budget 1000</code> or query{" "}
+                <code className="font-mono">get_project_context</code> via MCP.
+              </p>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+                <div className="rounded border border-subtle/60 bg-background p-2.5">
+                  <div className="text-[11px] text-muted">Context Calls</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold">
+                    {savings.totalGenerations}
+                  </div>
+                </div>
+                <div className="rounded border border-subtle/60 bg-background p-2.5">
+                  <div className="text-[11px] text-muted">Avg Est. Reduction</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-500">
+                    {savings.averageReductionPercent}%
+                  </div>
+                </div>
+                <div className="rounded border border-subtle/60 bg-background p-2.5">
+                  <div className="text-[11px] text-muted">Est. Delivered</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold">
+                    ~{savings.cumulativeOptimizedEstimatedTokens.toLocaleString()} tok
+                  </div>
+                </div>
+                <div className="rounded border border-subtle/60 bg-background p-2.5">
+                  <div className="text-[11px] text-muted">Est. Tokens Saved</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-500">
+                    ~{savings.cumulativeSavedEstimatedTokens.toLocaleString()} tok
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-md border border-subtle bg-surface p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <Radio className="h-4 w-4 text-blue-500" />
+                Live MCP Activity Stream
+              </div>
+              <Badge tone={mcpLog.length > 0 ? "green" : "neutral"}>
+                {mcpLog.length} recent calls
+              </Badge>
+            </div>
+            <div className="mt-3 max-h-48 space-y-1.5 overflow-auto">
+              {mcpLog.length === 0 ? (
+                <p className="text-xs text-muted">
+                  No local MCP tool calls recorded yet. When Codex, Claude Code, or Gemini CLI calls{" "}
+                  <code className="font-mono">devrelay-mcp</code>, calls appear here with latency
+                  and payload size.
+                </p>
+              ) : (
+                mcpLog.map((ev, i) => (
+                  <div
+                    key={`${ev.timestamp}-${i}`}
+                    className="flex items-center justify-between gap-2 rounded border border-subtle/60 bg-background px-2.5 py-1.5 text-[11px]"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono font-medium text-foreground">{ev.tool}</span>
+                      <span className="ml-2 text-muted truncate">{ev.detail}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-muted">
+                      <span>{ev.durationMs}ms</span>
+                      <Badge tone={ev.status === "ok" ? "green" : "red"}>{ev.status}</Badge>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="rounded-md border border-subtle bg-surface p-4">

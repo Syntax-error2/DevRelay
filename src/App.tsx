@@ -398,7 +398,7 @@ export function App() {
                   <div className="truncate text-[13px] font-semibold leading-none text-foreground">
                     DevRelay
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-muted">v0.2.1</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-muted">v0.3.0</div>
                 </div>
               </div>
 
@@ -591,7 +591,7 @@ export function App() {
               activityFeed={activityFeed}
             />
           ) : nav === "activity" ? (
-            <AnalyticsView projects={projects} metrics={metrics} />
+            <AnalyticsView projects={projects} selectedProject={selectedProject} metrics={metrics} />
           ) : nav === "context" ? (
             selectedProject ? (
               <div className="flex h-full flex-col overflow-hidden">
