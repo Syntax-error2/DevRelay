@@ -1,0 +1,158 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 76px 120px;
+      gap: 40px;
+      overflow: hidden;
+    }
+    .s4-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #528bff;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .s4-h1 {
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .s4-flow {
+      display: grid;
+      grid-template-columns: 1fr 120px 1.25fr 120px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .s4-node {
+      background: #15181d;
+      border: 1px solid #272b33;
+      border-radius: 12px;
+      padding: 32px 28px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s4-node.center {
+      border-color: rgba(82, 139, 255, 0.55);
+      background: #111622;
+    }
+    .s4-node-title {
+      font-size: 30px;
+      font-weight: 700;
+    }
+    .s4-node-sub {
+      margin-top: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      color: #9ca3af;
+    }
+    .s4-pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .s4-pill.warn {
+      background: rgba(210, 153, 34, 0.15);
+      color: #d29922;
+      border: 1px solid rgba(210, 153, 34, 0.35);
+    }
+    .s4-pill.blue {
+      background: rgba(82, 139, 255, 0.16);
+      color: #528bff;
+      border: 1px solid rgba(82, 139, 255, 0.4);
+    }
+    .s4-pill.green {
+      background: rgba(63, 185, 80, 0.15);
+      color: #3fb950;
+      border: 1px solid rgba(63, 185, 80, 0.35);
+    }
+    .s4-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      line-height: 1.65;
+      color: #e6e8ec;
+      background: #0d0f12;
+      border: 1px solid #272b33;
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .s4-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 42px;
+      color: #528bff;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4-relay" data-width="1920" data-height="1080">
+    <div id="s4-head">
+      <div class="s4-kicker">Cross-Agent Continuity &amp; Local MCP</div>
+      <div class="s4-h1">Switch agents without losing a single verified step.</div>
+    </div>
+
+    <div class="s4-flow">
+      <div id="s4-n1" class="s4-node">
+        <div>
+          <div class="s4-node-title">Codex</div>
+          <div class="s4-node-sub">AGENTS.md + CLI</div>
+        </div>
+        <div class="s4-code">checkpoint v3 saved<br />uncommitted files preserved<br />lock released</div>
+        <div><span class="s4-pill warn">Session Interrupted</span></div>
+      </div>
+
+      <div id="s4-a1" class="s4-arrow">→</div>
+
+      <div id="s4-n2" class="s4-node center">
+        <div>
+          <div class="s4-node-title">DevRelay Local MCP</div>
+          <div class="s4-node-sub">stdio JSON-RPC 2.0 · 10 tools</div>
+        </div>
+        <div class="s4-code">
+          get_project_status()<br />
+          get_next_task()<br />
+          get_project_context(1000)<br />
+          create_checkpoint()
+        </div>
+        <div><span class="s4-pill blue">Canonical State · SQLite</span></div>
+      </div>
+
+      <div id="s4-a2" class="s4-arrow">→</div>
+
+      <div id="s4-n3" class="s4-node">
+        <div>
+          <div class="s4-node-title">Gemini &amp; Claude</div>
+          <div class="s4-node-sub">GEMINI.md · CLAUDE.md · Handoff</div>
+        </div>
+        <div class="s4-code">Phase O (completed)<br />469 est. tokens loaded<br />Resuming exact next task</div>
+        <div><span class="s4-pill green">✓ Zero Context Lost</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s4-head", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s4-n1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.4);
+    tl.fromTo("#s4-a1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 0.95);
+    tl.fromTo("#s4-n2", { opacity: 0, scale: 0.95, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.15);
+    tl.fromTo("#s4-a2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 1.85);
+    tl.fromTo("#s4-n3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.05);
+
+    window.__timelines["s4-relay"] = tl;
+  </script>
+</template>

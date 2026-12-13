@@ -1,0 +1,146 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .s6-lockup {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    #s6-mark {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      border: 2px solid #528bff;
+      background: #111318;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #s6-fill {
+      position: absolute;
+      inset: 0;
+      background: #528bff;
+      transform-origin: bottom center;
+    }
+    #s6-mark-svg {
+      position: relative;
+      z-index: 2;
+      width: 60px;
+      height: 60px;
+    }
+    #s6-wordmark-wrap {
+      overflow: hidden;
+      padding: 6px 4px 16px 0;
+    }
+    #s6-wordmark {
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      color: #e6e8ec;
+    }
+    #s6-tagline {
+      margin-top: 28px;
+      font-size: 32px;
+      color: #9ca3af;
+      letter-spacing: -0.01em;
+    }
+    #s6-cta {
+      margin-top: 44px;
+      padding: 18px 36px;
+      border-radius: 10px;
+      background: #15181d;
+      border: 1px solid #272b33;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      color: #e6e8ec;
+    }
+    #s6-cta-accent {
+      color: #528bff;
+      margin-right: 12px;
+    }
+    #s6-meta {
+      margin-top: 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #737b89;
+    }
+    #s6-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6-endcard" data-width="1920" data-height="1080">
+    <div class="s6-lockup">
+      <div id="s6-mark">
+        <div id="s6-fill"></div>
+        <svg id="s6-mark-svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </div>
+      <div id="s6-wordmark-wrap">
+        <div id="s6-wordmark" data-var-text="productName">DevRelay</div>
+      </div>
+    </div>
+
+    <div id="s6-tagline" data-var-text="tagline">Universal AI Development Continuity</div>
+
+    <div id="s6-cta">
+      <span id="s6-cta-accent">$</span>devrelay context --budget 1000
+    </div>
+    <div id="s6-meta">v0.2.1 · Windows Desktop (Tauri v2) · Global CLI · Local MCP · 100% Offline</div>
+
+    <svg id="s6-cursor" viewBox="0 0 36 36" fill="none" data-layout-ignore>
+      <path d="M5 3L29 17L17.5 19.8L13 31L5 3Z" fill="#E6E8EC" stroke="#0D0F12" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Performed end card: cursor clicks mark -> accent fill rises -> wordmark wipes in -> CTA lands & holds
+    tl.fromTo("#s6-mark", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s6-fill", { scaleY: 0 }, { scaleY: 0, duration: 0.01 }, 0);
+    tl.fromTo(
+      "#s6-cursor",
+      { x: 1180, y: 780, opacity: 0 },
+      { x: 745, y: 425, opacity: 1, duration: 0.55, ease: "power3.inOut" },
+      0.2
+    );
+    tl.to("#s6-cursor", { scale: 0.85, duration: 0.08 }, 0.78);
+    tl.to("#s6-fill", { scaleY: 1, duration: 0.45, ease: "power4.out" }, 0.82);
+    tl.to("#s6-cursor", { opacity: 0, scale: 1, duration: 0.25 }, 0.95);
+    tl.fromTo(
+      "#s6-wordmark",
+      { x: -120, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.5, ease: "power4.out" },
+      1.0
+    );
+    tl.fromTo("#s6-tagline", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.2);
+    tl.fromTo("#s6-cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.4);
+    tl.fromTo("#s6-meta", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.5);
+
+    window.__timelines["s6-endcard"] = tl;
+  </script>
+</template>

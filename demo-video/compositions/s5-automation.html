@@ -1,0 +1,116 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 76px 140px;
+      gap: 32px;
+      overflow: hidden;
+    }
+    .s5-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .s5-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #3fb950;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .s5-h1 {
+      margin-top: 8px;
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .s5-mode-pill {
+      padding: 12px 22px;
+      border-radius: 8px;
+      background: #15181d;
+      border: 1px solid #272b33;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #e6e8ec;
+    }
+    .s5-feed {
+      background: #15181d;
+      border: 1px solid #272b33;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .s5-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 32px;
+      border-bottom: 1px solid #272b33;
+      font-size: 26px;
+    }
+    .s5-row:last-child {
+      border-bottom: none;
+    }
+    .s5-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(63, 185, 80, 0.14);
+      color: #3fb950;
+      border: 1px solid rgba(63, 185, 80, 0.3);
+    }
+    .s5-tag.blue {
+      background: rgba(82, 139, 255, 0.14);
+      color: #528bff;
+      border-color: rgba(82, 139, 255, 0.35);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s5-automation" data-width="1920" data-height="1080">
+    <div id="s5-header" class="s5-top">
+      <div>
+        <div class="s5-kicker">Autonomous Development Companion</div>
+        <div class="s5-h1">Always in sync. Always under your control.</div>
+      </div>
+      <div class="s5-mode-pill">Mode: Assisted · System Tray Ready</div>
+    </div>
+
+    <div class="s5-feed">
+      <div id="s5-r1" class="s5-row">
+        <span>External checkpoint synchronized — Phase O completed</span>
+        <span class="s5-tag">SHA-256 DEDUPED</span>
+      </div>
+      <div id="s5-r2" class="s5-row">
+        <span>Structured verification imported — 79 tests · 4,572 assertions</span>
+        <span class="s5-tag">VERIFIED</span>
+      </div>
+      <div id="s5-r3" class="s5-row">
+        <span>Development Protocol applied to AGENTS.md &amp; GEMINI.md</span>
+        <span class="s5-tag blue">NON-DESTRUCTIVE</span>
+      </div>
+      <div id="s5-r4" class="s5-row">
+        <span>Secrets redacted · Protected system paths blocked · 100% local SQLite</span>
+        <span class="s5-tag">SAFETY LOCKED</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s5-header", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s5-r1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.45);
+    tl.fromTo("#s5-r2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.9);
+    tl.fromTo("#s5-r3", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 1.35);
+    tl.fromTo("#s5-r4", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 1.8);
+
+    window.__timelines["s5-automation"] = tl;
+  </script>
+</template>

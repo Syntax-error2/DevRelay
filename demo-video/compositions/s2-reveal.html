@@ -1,0 +1,378 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 54px 80px;
+      overflow: hidden;
+    }
+    #s2-window {
+      position: relative;
+      width: 1760px;
+      height: 972px;
+      background: #0d0f12;
+      border: 1px solid #272b33;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
+    }
+    .s2-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .s2-sidebar {
+      width: 310px;
+      background: #111318;
+      border-right: 1px solid #272b33;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      gap: 20px;
+    }
+    .s2-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #272b33;
+    }
+    .s2-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(82, 139, 255, 0.16);
+      border: 1px solid rgba(82, 139, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #528bff;
+      font-weight: 700;
+      font-size: 20px;
+    }
+    .s2-brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .s2-brand-ver {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      color: #737b89;
+      margin-top: 2px;
+    }
+    .s2-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .s2-nav-item {
+      padding: 11px 14px;
+      border-radius: 7px;
+      font-size: 20px;
+      color: #9ca3af;
+    }
+    .s2-nav-item.active {
+      background: #1b1f26;
+      color: #e6e8ec;
+      font-weight: 600;
+    }
+    .s2-ws-label {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #737b89;
+      margin-top: 12px;
+    }
+    .s2-ws-item {
+      padding: 14px;
+      border-radius: 8px;
+      background: #1b1f26;
+      border: 1px solid #272b33;
+    }
+    .s2-ws-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .s2-ws-meta {
+      margin-top: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      color: #9ca3af;
+    }
+    .s2-main {
+      flex: 1;
+      padding: 36px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background: #0d0f12;
+    }
+    .s2-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .s2-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .s2-h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .s2-badge {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      border: 1px solid #272b33;
+      background: #1b1f26;
+      color: #e6e8ec;
+    }
+    .s2-badge.green {
+      background: rgba(63, 185, 80, 0.14);
+      border-color: rgba(63, 185, 80, 0.35);
+      color: #3fb950;
+    }
+    .s2-badge.blue {
+      background: rgba(82, 139, 255, 0.14);
+      border-color: rgba(82, 139, 255, 0.35);
+      color: #528bff;
+    }
+    #s2-resume-btn {
+      position: relative;
+      padding: 14px 26px;
+      border-radius: 8px;
+      background: #e6e8ec;
+      color: #0d0f12;
+      font-size: 20px;
+      font-weight: 700;
+      border: none;
+    }
+    #s2-click-ring {
+      position: absolute;
+      right: 110px;
+      top: 56px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid #528bff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .s2-card {
+      background: #15181d;
+      border: 1px solid #272b33;
+      border-radius: 10px;
+      padding: 28px 32px;
+    }
+    .s2-card-kicker {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #737b89;
+    }
+    .s2-next-text {
+      margin-top: 12px;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #e6e8ec;
+    }
+    .s2-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .s2-ver-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .s2-meta-line {
+      margin-top: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      color: #9ca3af;
+    }
+    .s2-inspector {
+      width: 340px;
+      background: #111318;
+      border-left: 1px solid #272b33;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s2-insp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      padding: 8px 0;
+      border-bottom: 1px solid #272b33;
+    }
+    .s2-statusbar {
+      height: 44px;
+      background: #111318;
+      border-top: 1px solid #272b33;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      color: #9ca3af;
+    }
+    #s2-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2-reveal" data-width="1920" data-height="1080">
+    <div id="s2-window">
+      <div class="s2-body">
+        <div class="s2-sidebar">
+          <div class="s2-brand">
+            <div class="s2-logo-box">DR</div>
+            <div>
+              <div class="s2-brand-name" data-var-text="productName">DevRelay</div>
+              <div class="s2-brand-ver" data-var-text="version">v0.2.1</div>
+            </div>
+          </div>
+          <div class="s2-nav">
+            <div class="s2-nav-item active">Overview</div>
+            <div class="s2-nav-item">Projects</div>
+            <div class="s2-nav-item">Goals</div>
+            <div class="s2-nav-item">Automation</div>
+            <div class="s2-nav-item">Context</div>
+            <div class="s2-nav-item">Activity</div>
+            <div class="s2-nav-item">Settings</div>
+          </div>
+          <div class="s2-ws-label">Workspaces (2)</div>
+          <div class="s2-ws-item">
+            <div class="s2-ws-title">CivicCore HRIS</div>
+            <div class="s2-ws-meta">non-git · Laravel · React</div>
+          </div>
+        </div>
+
+        <div class="s2-main">
+          <div class="s2-head">
+            <div>
+              <div class="s2-title-row">
+                <div class="s2-h1">CivicCore HRIS</div>
+                <span class="s2-badge green">Phase O · completed</span>
+                <span class="s2-badge">Non-Git</span>
+              </div>
+              <div class="s2-meta-line">docs/qa/DEVELOPMENT_CHECKPOINT.md · synced v3</div>
+            </div>
+            <div id="s2-resume-btn">▶ Resume Development</div>
+            <div id="s2-click-ring" data-layout-ignore></div>
+          </div>
+
+          <div id="s2-next-card" class="s2-card">
+            <div class="s2-card-kicker">Exact Next Action</div>
+            <div class="s2-next-text">
+              Rehearse sustained concurrent station traffic and held-event reconciliation on an isolated staging replica.
+            </div>
+          </div>
+
+          <div class="s2-grid-2">
+            <div id="s2-ver-card" class="s2-card">
+              <div class="s2-card-kicker">Structured Verification Evidence</div>
+              <div class="s2-ver-row">
+                <span class="s2-badge green">79 passing tests</span>
+                <span class="s2-badge">4,572 assertions</span>
+                <span class="s2-badge green">build passed</span>
+                <span class="s2-badge green">typecheck passed</span>
+              </div>
+              <div class="s2-meta-line">Provenance: reported_checkpoint</div>
+            </div>
+
+            <div id="s2-safe-card" class="s2-card">
+              <div class="s2-card-kicker">Safety & Isolation</div>
+              <div class="s2-ver-row">
+                <span class="s2-badge blue">Synthetic QA Only</span>
+                <span class="s2-badge green">Unblocked</span>
+              </div>
+              <div class="s2-meta-line">No live data · Original docs untouched</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s2-inspector">
+          <div class="s2-card-kicker">Session Inspector</div>
+          <div class="s2-insp-row"><span>Active Agent</span><span class="s2-badge blue">codex</span></div>
+          <div class="s2-insp-row"><span>Budget</span><span style="font-family:'JetBrains Mono',monospace">Minimal (1k)</span></div>
+          <div class="s2-insp-row"><span>Automation</span><span class="s2-badge green">assisted</span></div>
+          <div class="s2-insp-row"><span>Checkpoint</span><span class="s2-badge green">in_sync</span></div>
+        </div>
+      </div>
+
+      <div class="s2-statusbar">
+        <span>CivicCore HRIS · codex · watch: active · MCP: stdio ready</span>
+        <span>cp: v3 (Phase O) · budget: Minimal (1k) · synced just now</span>
+      </div>
+    </div>
+
+    <svg id="s2-cursor" viewBox="0 0 36 36" fill="none" data-layout-ignore>
+      <path d="M5 3L29 17L17.5 19.8L13 31L5 3Z" fill="#E6E8EC" stroke="#0D0F12" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s2-window",
+      { opacity: 0, scale: 0.94, y: 24 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      0.05
+    );
+    tl.fromTo("#s2-next-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.5);
+    tl.fromTo("#s2-ver-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.85);
+    tl.fromTo("#s2-safe-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.05);
+
+    // Oversized precision cursor glides onto "Resume Development" and clicks
+    tl.fromTo(
+      "#s2-cursor",
+      { x: 1880, y: 860, opacity: 0 },
+      { x: 1350, y: 155, opacity: 1, duration: 0.95, ease: "power3.inOut" },
+      2.4
+    );
+    tl.to("#s2-cursor", { scale: 0.86, duration: 0.08, ease: "power2.in" }, 3.45);
+    tl.to("#s2-resume-btn", { scale: 0.95, backgroundColor: "#528BFF", color: "#FFFFFF", duration: 0.1 }, 3.45);
+    tl.fromTo(
+      "#s2-click-ring",
+      { scale: 0.4, opacity: 0.95 },
+      { scale: 2.6, opacity: 0, duration: 0.55, ease: "power2.out" },
+      3.48
+    );
+    tl.to("#s2-cursor", { scale: 1, duration: 0.12 }, 3.55);
+    tl.to("#s2-resume-btn", { scale: 1, duration: 0.18 }, 3.58);
+
+    window.__timelines["s2-reveal"] = tl;
+  </script>
+</template>

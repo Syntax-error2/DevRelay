@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "moduleResolution": "NodeNext",
+    "module": "NodeNext",
+    "paths": {
+      "@devrelay/core": ["../core/dist/index.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

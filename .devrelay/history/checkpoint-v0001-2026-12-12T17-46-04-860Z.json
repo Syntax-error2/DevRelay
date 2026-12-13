@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "version": 1,
+  "projectId": "devrelay",
+  "projectName": "DevRelay",
+  "updatedAt": "2026-12-12T17:46:04.860Z",
+  "trigger": "manual",
+  "activeAgent": null,
+  "currentGoal": "Continue development on DevRelay",
+  "activePhase": 1,
+  "phaseName": "Active Development",
+  "completedTasks": [],
+  "unfinishedTasks": [
+    "Inspect project and define next task"
+  ],
+  "architectureDecisions": [],
+  "safetyConstraints": [
+    "Never expose, log, or transmit secrets, credentials, API keys, or .env contents.",
+    "Never reset, discard, stash, overwrite, or commit uncommitted user changes without explicit approval.",
+    "Never fabricate verification results, test passes, or provider usage/quotas."
+  ],
+  "relevantFiles": [],
+  "verificationResults": [],
+  "knownBlockers": [],
+  "exactNextAction": "Inspect .devrelay/checkpoint.md and begin work.",
+  "gitSnapshot": {
+    "branch": "main",
+    "commitShort": null,
+    "isDirty": true,
+    "changedCount": 94
+  },
+  "checksum": "e09b2c0a751d82630d276017910c8e9992cfb2e6f676a3d23c0626839a49763e"
+}

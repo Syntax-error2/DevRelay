@@ -1,0 +1,16 @@
+{
+  "name": "@devrelay/mcp",
+  "version": "0.2.1",
+  "type": "module",
+  "bin": {
+    "devrelay-mcp": "./dist/bin.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node ./dist/bin.js"
+  },
+  "dependencies": {
+    "@devrelay/core": "*"
+  }
+}

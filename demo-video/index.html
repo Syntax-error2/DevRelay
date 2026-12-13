@@ -1,0 +1,278 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"productName","type":"string","label":"Product Name","default":"DevRelay"},
+    {"id":"version","type":"string","label":"Version","default":"v0.2.1"},
+    {"id":"tagline","type":"string","label":"Tagline","default":"Universal AI Development Continuity"},
+    {"id":"accent","type":"color","label":"Accent Color","default":"#528BFF"},
+    {"id":"ground","type":"color","label":"Background","default":"#0D0F12"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>DevRelay — Universal AI Development Continuity (Director's Cut)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0d0f12;
+        --accent: #528bff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Inter", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #bg-base {
+        position: absolute;
+        inset: 0;
+        background: #0d0f12;
+        z-index: 0;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="48"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="bg-base" data-layout-ignore></div>
+
+      <div
+        id="s1-hook"
+        class="clip scene-host"
+        data-composition-id="s1-hook"
+        data-composition-src="compositions/s1-hook.html"
+        data-start="0"
+        data-duration="5.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1"
+      ></div>
+
+      <div
+        id="s2-reveal"
+        class="clip scene-host"
+        data-composition-id="s2-reveal"
+        data-composition-src="compositions/s2-reveal.html"
+        data-start="5.5"
+        data-duration="6.0"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 2"
+      ></div>
+
+      <div
+        id="s3-tokens"
+        class="clip scene-host"
+        data-composition-id="s3-tokens"
+        data-composition-src="compositions/s3-tokens.html"
+        data-start="11.5"
+        data-duration="6.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 3"
+      ></div>
+
+      <div
+        id="s4-relay"
+        class="clip scene-host"
+        data-composition-id="s4-relay"
+        data-composition-src="compositions/s4-relay.html"
+        data-start="18.0"
+        data-duration="5.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 4"
+      ></div>
+
+      <div
+        id="s4b-twist-crash"
+        class="clip scene-host"
+        data-composition-id="s4b-twist-crash"
+        data-composition-src="compositions/s4b-twist-crash.html"
+        data-start="23.5"
+        data-duration="7.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 5"
+      ></div>
+
+      <div
+        id="s5-automation"
+        class="clip scene-host"
+        data-composition-id="s5-automation"
+        data-composition-src="compositions/s5-automation.html"
+        data-start="31.0"
+        data-duration="5.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 6"
+      ></div>
+
+      <div
+        id="s5b-twist-jump"
+        class="clip scene-host"
+        data-composition-id="s5b-twist-jump"
+        data-composition-src="compositions/s5b-twist-jump.html"
+        data-start="36.5"
+        data-duration="6.0"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 7"
+      ></div>
+
+      <div
+        id="s6-endcard"
+        class="clip scene-host"
+        data-composition-id="s6-endcard"
+        data-composition-src="compositions/s6-endcard.html"
+        data-start="42.5"
+        data-duration="5.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 8"
+      ></div>
+
+      <!-- Music Bed (30s track smoothly crossfaded across 48s) -->
+      <audio
+        id="bgm-part1"
+        class="clip"
+        src="assets/audio/bgm_001.wav"
+        data-start="0"
+        data-duration="28"
+        data-track-index="2"
+        data-volume="0.32"
+        data-fade-in="0.8"
+        data-fade-out="2.0"
+      ></audio>
+      <audio
+        id="bgm-part2"
+        class="clip"
+        src="assets/audio/bgm_001.wav"
+        data-start="26"
+        data-duration="22"
+        data-track-index="2"
+        data-volume="0.34"
+        data-fade-in="2.0"
+        data-fade-out="2.2"
+      ></audio>
+
+      <!-- Action & Plot-Twist SFX (landed 1 frame after visual peak) -->
+      <audio
+        id="sfx-whoosh-reveal"
+        class="clip"
+        src="assets/audio/sfx_003.mp3"
+        data-start="5.53"
+        data-duration="1.2"
+        data-track-index="3"
+        data-volume="0.45"
+        data-fade-out="0.3"
+      ></audio>
+      <audio
+        id="sfx-click-resume"
+        class="clip"
+        src="assets/audio/sfx_001.mp3"
+        data-start="8.98"
+        data-duration="0.3"
+        data-track-index="3"
+        data-volume="0.72"
+      ></audio>
+      <audio
+        id="sfx-pop-tokens"
+        class="clip"
+        src="assets/audio/sfx_004.mp3"
+        data-start="14.83"
+        data-duration="0.6"
+        data-track-index="3"
+        data-volume="0.62"
+      ></audio>
+      <audio
+        id="sfx-impact-twist"
+        class="clip"
+        src="assets/audio/sfx_002.mp3"
+        data-start="23.54"
+        data-duration="2.6"
+        data-track-index="3"
+        data-volume="0.78"
+        data-fade-out="0.8"
+      ></audio>
+      <audio
+        id="sfx-pop-recovered"
+        class="clip"
+        src="assets/audio/sfx_004.mp3"
+        data-start="27.73"
+        data-duration="0.6"
+        data-track-index="3"
+        data-volume="0.68"
+      ></audio>
+      <audio
+        id="sfx-whoosh-jump"
+        class="clip"
+        src="assets/audio/sfx_003.mp3"
+        data-start="36.53"
+        data-duration="1.1"
+        data-track-index="3"
+        data-volume="0.48"
+        data-fade-out="0.3"
+      ></audio>
+      <audio
+        id="sfx-click-endcard"
+        class="clip"
+        src="assets/audio/sfx_001.mp3"
+        data-start="43.31"
+        data-duration="0.3"
+        data-track-index="3"
+        data-volume="0.75"
+      ></audio>
+    </div>
+    <script>
+      const mainTl = gsap.timeline({ paused: true });
+      mainTl.to({}, { duration: 48 }, 0);
+      window.__timelines["main"] = mainTl;
+      mainTl.seek(0);
+    </script>
+  </body>
+</html>

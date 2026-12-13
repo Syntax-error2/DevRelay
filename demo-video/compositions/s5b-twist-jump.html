@@ -1,0 +1,136 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 130px;
+      gap: 32px;
+      overflow: hidden;
+    }
+    .tw2-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      color: #528bff;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .tw2-h1 {
+      margin-top: 8px;
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    #tw2-palette {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      background: #15181d;
+      border: 1px solid #528bff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.7);
+    }
+    .tw2-search {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 28px;
+      border-bottom: 1px solid #272b33;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      color: #e6e8ec;
+    }
+    .tw2-kbd {
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: #0d0f12;
+      border: 1px solid #272b33;
+      font-size: 18px;
+      color: #9ca3af;
+    }
+    .tw2-list {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tw2-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-radius: 10px;
+      font-size: 24px;
+      background: #111318;
+      border: 1px solid transparent;
+    }
+    #tw2-row-2 {
+      background: #1b1f26;
+      border-color: #528bff;
+    }
+    .tw2-stack {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      color: #9ca3af;
+    }
+    .tw2-iso {
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #3fb950;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s5b-twist-jump" data-width="1920" data-height="1080">
+    <div id="tw2-head">
+      <div class="tw2-kicker">Ctrl+K · Instant Multi-Project Teleport</div>
+      <div class="tw2-h1">Every stack. Zero cross-contamination.</div>
+    </div>
+
+    <div id="tw2-palette">
+      <div class="tw2-search">
+        <span>⌘ Jump to workspace...</span>
+        <span class="tw2-kbd">Ctrl + K</span>
+      </div>
+      <div class="tw2-list">
+        <div id="tw2-row-1" class="tw2-row">
+          <span><strong>CivicCore HRIS</strong> · Phase O (completed)</span>
+          <span class="tw2-stack">Laravel · React · Non-Git · 79 tests</span>
+        </div>
+        <div id="tw2-row-2" class="tw2-row">
+          <span><strong>DevRelay Core</strong> · Phase 5 (v0.2.1)</span>
+          <span class="tw2-stack">Tauri v2 · Rust · TypeScript · SQLite</span>
+        </div>
+        <div id="tw2-row-3" class="tw2-row">
+          <span><strong>EdgeRouter API</strong> · Sprint 12 (in_progress)</span>
+          <span class="tw2-stack">Go · Gin · 500 files · 0ms cache hit</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tw2-iso" class="tw2-iso">
+      ✓ Strict SQLite Project Isolation · 500-file repo rescan: 0 files re-hashed
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#tw2-head", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.05);
+    tl.fromTo("#tw2-palette", { opacity: 0, scale: 0.94, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+    tl.fromTo("#tw2-row-1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3 }, 0.7);
+    tl.fromTo("#tw2-row-2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3 }, 1.0);
+    tl.fromTo("#tw2-row-3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3 }, 1.3);
+    tl.to("#tw2-row-2", { scale: 1.02, duration: 0.25, ease: "power2.out" }, 2.1);
+    tl.to("#tw2-row-2", { scale: 1, duration: 0.2 }, 2.4);
+    tl.fromTo("#tw2-iso", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.65);
+
+    window.__timelines["s5b-twist-jump"] = tl;
+  </script>
+</template>

@@ -1,0 +1,16 @@
+{
+  "name": "@devrelay/cli",
+  "version": "0.2.1",
+  "type": "module",
+  "bin": {
+    "devrelay": "./dist/bin.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "devrelay": "node ./dist/bin.js"
+  },
+  "dependencies": {
+    "@devrelay/core": "*"
+  }
+}

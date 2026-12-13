@@ -1,0 +1,185 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 76px 120px;
+      gap: 32px;
+      overflow: hidden;
+    }
+    .s3-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #528bff;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .s3-h1 {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .s3-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+    .s3-panel {
+      background: #15181d;
+      border: 1px solid #272b33;
+      border-radius: 12px;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s3-cmd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #e6e8ec;
+      background: #0d0f12;
+      border: 1px solid #272b33;
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .s3-prompt-lines {
+      margin-top: 22px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      line-height: 1.6;
+      color: #9ca3af;
+    }
+    .s3-prompt-lines strong {
+      color: #e6e8ec;
+    }
+    .s3-green {
+      color: #3fb950;
+    }
+    .s3-metric-label {
+      font-size: 20px;
+      color: #9ca3af;
+    }
+    .s3-bar-wrap {
+      margin-top: 12px;
+      height: 22px;
+      border-radius: 6px;
+      background: #0d0f12;
+      border: 1px solid #272b33;
+      overflow: hidden;
+    }
+    #s3-bar-raw {
+      height: 100%;
+      width: 100%;
+      background: #f85149;
+    }
+    #s3-bar-opt {
+      height: 100%;
+      width: 100%;
+      background: #3fb950;
+      transform-origin: left center;
+    }
+    .s3-big-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 68px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #3fb950;
+      font-variant-numeric: tabular-nums;
+      margin-top: 12px;
+    }
+    .s3-lock-pill {
+      margin-top: 24px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      color: #3fb950;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3-tokens" data-width="1920" data-height="1080">
+    <div id="s3-header">
+      <div class="s3-kicker">Deterministic Token Optimization</div>
+      <div class="s3-h1">Exact context. Zero bloat. Local-first.</div>
+    </div>
+
+    <div class="s3-split">
+      <div id="s3-left" class="s3-panel">
+        <div class="s3-cmd">$ devrelay context --budget 1000</div>
+        <div class="s3-prompt-lines">
+          <div id="s3-p1"><strong>Project:</strong> CivicCore HRIS | Phase O (completed)</div>
+          <div id="s3-p2"><strong>Verified:</strong> <span class="s3-green">79 tests / 4,572 assertions · build &amp; tsc pass</span></div>
+          <div id="s3-p3"><strong>Next:</strong> Concurrent station traffic &amp; held-event rehearsal</div>
+          <div id="s3-p4"><strong>Files:</strong> docs/qa/DEVELOPMENT_CHECKPOINT.md</div>
+          <div id="s3-p5" class="s3-green"><strong>Safety:</strong> Mandatory constraints locked · secrets redacted</div>
+        </div>
+      </div>
+
+      <div id="s3-right" class="s3-panel">
+        <div>
+          <div class="s3-metric-label">Unfiltered session history (~18,420 est. tokens)</div>
+          <div class="s3-bar-wrap"><div id="s3-bar-raw"></div></div>
+
+          <div class="s3-metric-label" style="margin-top: 32px">DevRelay Minimal Profile (budget &le; 1,000)</div>
+          <div class="s3-bar-wrap"><div id="s3-bar-opt"></div></div>
+
+          <div id="s3-token-num" class="s3-big-num">18,420 est. tok</div>
+        </div>
+
+        <div id="s3-lock" class="s3-lock-pill">
+          ✓ Safety Constraints Never Dropped · 100% Offline
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const tokObj = { val: 18420 };
+    const tokEl = document.getElementById("s3-token-num");
+
+    tl.fromTo("#s3-header", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s3-left", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+    tl.fromTo("#s3-right", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.4);
+
+    tl.fromTo("#s3-p1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 0.85);
+    tl.fromTo("#s3-p2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 1.2);
+    tl.fromTo("#s3-p3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 1.55);
+    tl.fromTo("#s3-p4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 1.9);
+    tl.fromTo("#s3-p5", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 2.25);
+
+    // Dramatic bar compression from 100% -> 8% while counter drops 18,420 -> 469
+    tl.fromTo(
+      "#s3-bar-opt",
+      { scaleX: 1 },
+      { scaleX: 0.08, duration: 1.5, ease: "power4.inOut" },
+      1.6
+    );
+    tl.to(
+      tokObj,
+      {
+        val: 469,
+        duration: 1.5,
+        ease: "power4.inOut",
+        onUpdate: () => {
+          tokEl.textContent = Math.round(tokObj.val).toLocaleString("en-US") + " est. tok";
+        },
+      },
+      1.6
+    );
+    tl.fromTo("#s3-lock", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.3);
+
+    window.__timelines["s3-tokens"] = tl;
+  </script>
+</template>

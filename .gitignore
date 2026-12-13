@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+packages/*/dist/
+src-tauri/target/
+
+# Demo video heavy renders & caches
+demo-video/.media/
+demo-video/.hyperframes/
+demo-video/assets/audio/
+demo-video/*.mp4
+demo-video/node_modules/
+
+# DevRelay local cache (keep memory docs tracked, ignore ephemeral cache)
+.devrelay/cache/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials.json
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

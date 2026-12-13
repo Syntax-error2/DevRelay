@@ -1,0 +1,188 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0d0f12;
+      color: #e6e8ec;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 130px;
+      gap: 28px;
+      overflow: hidden;
+    }
+    #tw1-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 81, 73, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tw1-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tw1-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #f85149;
+    }
+    .tw1-h1 {
+      margin-top: 8px;
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    #tw1-status-badge {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      background: rgba(248, 81, 73, 0.16);
+      border: 1px solid rgba(248, 81, 73, 0.45);
+      color: #f85149;
+    }
+    .tw1-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .tw1-card {
+      background: #15181d;
+      border: 1px solid #272b33;
+      border-radius: 12px;
+      padding: 30px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .tw1-card-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+    .tw1-alert-row {
+      padding: 18px 20px;
+      border-radius: 8px;
+      background: #0d0f12;
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      line-height: 1.5;
+      color: #f85149;
+    }
+    .tw1-shield-row {
+      padding: 18px 20px;
+      border-radius: 8px;
+      background: rgba(63, 185, 80, 0.1);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      line-height: 1.5;
+      color: #3fb950;
+    }
+    .tw1-footer {
+      position: relative;
+      z-index: 2;
+      padding: 18px 28px;
+      border-radius: 10px;
+      background: #111318;
+      border: 1px solid #272b33;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #e6e8ec;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4b-twist-crash" data-width="1920" data-height="1080">
+    <div id="tw1-flash" data-layout-ignore></div>
+
+    <div class="tw1-head">
+      <div>
+        <div id="tw1-kicker" class="tw1-kicker">Plot Twist · Mid-Session Disaster</div>
+        <div id="tw1-h1" class="tw1-h1">When an agent goes rogue — DevRelay holds the line.</div>
+      </div>
+      <div id="tw1-status-badge">THREAT DETECTED</div>
+    </div>
+
+    <div class="tw1-grid">
+      <div id="tw1-left" class="tw1-card">
+        <div class="tw1-card-title">Incoming Failure Events</div>
+        <div id="tw1-e1" class="tw1-alert-row">✖ Corrupted JSON in .devrelay/context.json</div>
+        <div id="tw1-e2" class="tw1-alert-row">✖ Secret leaked in stderr: sk-live-98f2...a41c</div>
+        <div id="tw1-e3" class="tw1-alert-row">✖ Agent attempts: git reset --hard HEAD~1</div>
+      </div>
+
+      <div id="tw1-right" class="tw1-card">
+        <div class="tw1-card-title">DevRelay Safety &amp; Recovery Engine</div>
+        <div id="tw1-r1" class="tw1-shield-row">✓ Restored valid checkpoint v3 from history/</div>
+        <div id="tw1-r2" class="tw1-shield-row">✓ Redacted to [REDACTED:OPENAI_KEY] before prompt</div>
+        <div id="tw1-r3" class="tw1-shield-row">✓ BLOCKED destructive command · Audit logged</div>
+      </div>
+    </div>
+
+    <div id="tw1-foot" class="tw1-footer">
+      <span>Uncommitted user code touched: <strong style="color:#3fb950">0 files</strong></span>
+      <span style="color:#528bff">Original project files 100% preserved</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Sudden red impact flash as disaster strikes
+    tl.fromTo("#tw1-flash", { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: "power2.out" }, 0.05);
+    tl.fromTo("#tw1-h1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+    tl.fromTo("#tw1-left", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.25);
+
+    tl.fromTo("#tw1-e1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.28 }, 0.55);
+    tl.fromTo("#tw1-e2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.28 }, 1.1);
+    tl.fromTo("#tw1-e3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.28 }, 1.65);
+
+    // Counter-strike: Recovery & Safety Engine neutralizes all 3 threats
+    tl.fromTo("#tw1-right", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 2.35);
+    tl.fromTo("#tw1-r1", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.3 }, 2.75);
+    tl.fromTo("#tw1-r2", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.3 }, 3.3);
+    tl.fromTo("#tw1-r3", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.3 }, 3.85);
+
+    // Badge flips from red THREAT DETECTED to green RECOVERED
+    tl.to(
+      "#tw1-status-badge",
+      {
+        backgroundColor: "rgba(63, 185, 80, 0.16)",
+        borderColor: "rgba(63, 185, 80, 0.45)",
+        color: "#3fb950",
+        duration: 0.25,
+        onComplete: () => {
+          document.getElementById("tw1-status-badge").textContent = "✓ RECOVERED & LOCKED";
+        },
+        onReverseComplete: () => {
+          document.getElementById("tw1-status-badge").textContent = "THREAT DETECTED";
+        },
+      },
+      4.2
+    );
+    tl.to("#tw1-kicker", { color: "#3fb950", duration: 0.25 }, 4.2);
+
+    tl.fromTo("#tw1-foot", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 4.55);
+
+    window.__timelines["s4b-twist-crash"] = tl;
+  </script>
+</template>

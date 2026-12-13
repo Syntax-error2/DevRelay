@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "devrelay-self",
+  "name": "DevRelay",
+  "description": "Universal AI Development Continuity Toolkit — local-first desktop app, CLI, and MCP server",
+  "rootPath": "c:/Users/daveh/Favorites/DevRelay",
+  "createdAt": "2026-12-13T01:07:10+08:00",
+  "updatedAt": "2026-12-13T01:07:10+08:00",
+  "stack": [
+    "TypeScript",
+    "React",
+    "Vite",
+    "Tailwind CSS",
+    "Rust",
+    "Tauri v2",
+    "SQLite",
+    "Node.js"
+  ],
+  "exclusions": [
+    "node_modules",
+    "dist",
+    "src-tauri/target",
+    ".git",
+    ".devrelay/cache",
+    ".env",
+    "*.pem",
+    "*.key"
+  ]
+}
